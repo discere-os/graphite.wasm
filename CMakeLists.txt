@@ -97,3 +97,23 @@ set(includedir ${CMAKE_INSTALL_PREFIX}/include)
 configure_file(graphite2.pc.in graphite2.pc)
 
 install(FILES ${PROJECT_BINARY_DIR}/graphite2.pc DESTINATION lib${LIB_SUFFIX}/pkgconfig)
+
+# WASM Build Options
+option(BUILD_SIDE_MODULE "Build as SIDE_MODULE" OFF)
+option(BUILD_MAIN_MODULE "Build as MAIN_MODULE" OFF)
+
+# Configure for SIDE_MODULE
+if(BUILD_SIDE_MODULE)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC -msimd128")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC -msimd128")
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sSIDE_MODULE=2")
+    add_definitions(-DGRAPHITE2_SIDE_MODULE=1)
+endif()
+
+# Configure for MAIN_MODULE
+if(BUILD_MAIN_MODULE)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -msimd128")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msimd128")
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sMODULARIZE=1 -sEXPORT_ES6=1")
+    add_definitions(-DGRAPHITE2_MAIN_MODULE=1)
+endif()
